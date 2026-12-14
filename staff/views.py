@@ -70,7 +70,7 @@ def list_all_sessions(request):
     sessions = SessionQuestion.objects.all()
 
     return render(request, 'list_sessions.html', context={
-            'title': 'Admin', 'sessions': sessions
+            'title': 'Listar Sessões', 'sessions': sessions
     })
 
 
@@ -83,7 +83,7 @@ def view_session(request, id):
     uuid = model.first().token
 
     return render(request, 'view_session.html', context={
-        'title': 'Admin', 'session': products,
+        'title': 'Sessão', 'session': products,
         'session_name': session, 'uuid': uuid,
         'id': id
     })
@@ -203,5 +203,5 @@ def list_purchased_product(request, id):
 
     return render(request, 'list_purchased_product.html', context={
         'purchased_products': purchased_products,
-        'id': id
+        'id': id, 'title': 'Produtos Comprados'
     })

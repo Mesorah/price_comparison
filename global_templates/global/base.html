@@ -15,28 +15,10 @@
             <img class="site-logo" src="{% static 'global/img/logo.png' %}" alt="Logo do Supermercado Rodrigues">
             <h1 class="site-name">SUPERMERCADO <span>RODRIGUES</span></h1>
 
-            {% if user.is_authenticated %}
-                <nav class="main-nav" aria-label="Menu principal">
-                    <a class="nav-link" href="{% url 'staff:list_all_sessions' %}" {% if request.resolver_match.url_name == 'list_all_sessions' %}aria-current="page"{% endif %}>Sessões</a>
-                    <a class="nav-link" href="{% url 'staff:create_session_question' %}" {% if request.resolver_match.url_name == 'create_session_question' %}aria-current="page"{% endif %}>Nova sessão</a>
-                    <a class="nav-link" href="{% url 'staff:create_form' %}" {% if request.resolver_match.url_name == 'create_form' %}aria-current="page"{% endif %}>Novo produto</a>
-                    <a class="nav-link" href="{% url 'staff:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Preços</a>
-
-                    <form action="{% url 'authors:logout' %}" method="POST">
-                        {% csrf_token %}
-                        <button class="nav-button" type="submit">Sair</button>
-                    </form>
-                </nav>
-            {% endif %}
+            {% if user.is_authenticated %}{% include "global/partials/nav.html" %}{% endif %}
         </header>
 
-        {% if messages %}
-            <ul class="messages">
-                {% for message in messages %}
-                    <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
-                {% endfor %}
-            </ul>
-        {% endif %}
+        {% if messages %}{% include "global/partials/messages.html" %}{% endif %}
 
         {% block content %}{% endblock content %}
     </div>
