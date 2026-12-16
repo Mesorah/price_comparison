@@ -42,7 +42,7 @@ def home(request, token):
     return render(
         request, 'form.html', context={
             'title': 'Forms', 'form': form,
-            'products': products
+            'products': products, 'token': token
         }
     )
 

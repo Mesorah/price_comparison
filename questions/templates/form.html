@@ -3,7 +3,7 @@
 {% block content %}
     <h1 class="page-title">Tabela de preços</h1>
 
-    <form action="" class="questions-form" method="POST">
+    <form action="{% url "questions:home" token %}" class="questions-form" method="POST">
         {% csrf_token %}
 
         <div>
