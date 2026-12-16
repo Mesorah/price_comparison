@@ -3,6 +3,20 @@
 {% block content %}
     <h1 class="page-title">Marcar produtos comprados</h1>
 
+    <form action="{% url "staff:order_purshased_product" id %}" method="POST">
+        {% csrf_token %}
+
+        <label for="order-by-products">Escolha um meio para ordenar</label>
+
+        <select name="order-by-products" id="order-by-id">
+            <option value="company" id='test-id'>Empresa</option>
+            <option value="product">Produto</option>
+        </select>
+
+        <button type="submit" class="btn">Ordenar</button>
+    </form>
+    
+
     <form action="{% url "staff:save_purchased_products" id %}" method="POST">
         {% csrf_token %}
 
