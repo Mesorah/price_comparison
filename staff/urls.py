@@ -26,5 +26,9 @@ urlpatterns = [
         'products/purchased/<int:id>/', views.list_purchased_product,
         name='list_purchased_product'
     ),
+    path(
+        'products/purchased/order/<int:id>/', views.order_purshased_product,
+        name='order_purshased_product'
+    ),
     path('dashboard/', views.dashboard, name='dashboard')
 ]
