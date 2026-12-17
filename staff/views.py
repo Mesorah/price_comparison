@@ -70,11 +70,7 @@ def list_all_sessions(request):
     sessions = SessionQuestion.objects.all()
 
     return render(request, 'list_sessions.html', context={
-<<<<<<< HEAD
-            'title': 'Listar Sessões', 'sessions': sessions
-=======
-            'title': 'Ver todas as sessões', 'sessions': sessions
->>>>>>> main
+        'title': 'Listar Sessões', 'sessions': sessions,
     })
 
 
@@ -87,11 +83,7 @@ def view_session(request, id):
     uuid = model.first().token
 
     return render(request, 'view_session.html', context={
-<<<<<<< HEAD
-        'title': 'Sessão', 'session': products,
-=======
         'title': 'Ver sessão', 'session': products,
->>>>>>> main
         'session_name': session, 'uuid': uuid,
         'id': id
     })
@@ -128,6 +120,7 @@ def delete_session(request, id):
     return redirect('staff:list_all_sessions')
 
 
+@login_required(redirect_field_name="authors:login")
 def dashboard(request):
     # Adiciar a pesquisa para empresa
     if request.method == 'POST':
@@ -164,6 +157,7 @@ def dashboard(request):
 
 
 #### Refatorar essas duas funções em uma
+@login_required(redirect_field_name="authors:login")
 def purchased_products(request, id):
     session = get_object_or_404(SessionQuestion, id=id)
     session_products = session.products.all()
@@ -183,6 +177,7 @@ def purchased_products(request, id):
     })
 
 
+@login_required(redirect_field_name="authors:login")
 def order_purshased_product(request, id):
     if request.method == 'POST':
         order_by_product = request.POST.get('order-by-products')
@@ -204,6 +199,7 @@ def order_purshased_product(request, id):
         })
 
 
+@login_required(redirect_field_name="authors:login")
 def save_purchased_products(request, id):
     if request.method == 'POST':
         session = get_object_or_404(SessionQuestion, id=id)
@@ -232,14 +228,11 @@ def save_purchased_products(request, id):
     return redirect('staff:purchased_products', id=id)
 
 
+@login_required(redirect_field_name="authors:login")
 def list_purchased_product(request, id):
     purchased_products = PurchasedProduct.objects.filter(session__id=id)
 
     return render(request, 'list_purchased_product.html', context={
         'purchased_products': purchased_products,
-<<<<<<< HEAD
         'id': id, 'title': 'Produtos Comprados'
-=======
-        'id': id, 'title': 'Produtos comprados'
->>>>>>> main
     })
