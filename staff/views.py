@@ -31,7 +31,7 @@ def create_form_product(request):
         form = forms.ProductForm()
 
     return render(request, 'create_form.html', context={
-        'title': 'Admin', 'form': form
+        'title': 'Criar formulario de produtos', 'form': form
     })
 
 
@@ -56,12 +56,12 @@ def create_session_question(request):
         messages.success(request, 'Sessão criada com sucesso!')
 
         return render(request, 'session_question.html', context={
-            'title': 'Admin', 'products': products,
+            'title': 'Criar sessões de produtos', 'products': products,
             'unique_url': unique_url
         })
 
     return render(request, 'session_question.html', context={
-        'title': 'Admin', 'products': products
+        'title': 'Criar sessão de perguntas', 'products': products
     })
 
 
@@ -70,7 +70,11 @@ def list_all_sessions(request):
     sessions = SessionQuestion.objects.all()
 
     return render(request, 'list_sessions.html', context={
+<<<<<<< HEAD
             'title': 'Listar Sessões', 'sessions': sessions
+=======
+            'title': 'Ver todas as sessões', 'sessions': sessions
+>>>>>>> main
     })
 
 
@@ -83,7 +87,11 @@ def view_session(request, id):
     uuid = model.first().token
 
     return render(request, 'view_session.html', context={
+<<<<<<< HEAD
         'title': 'Sessão', 'session': products,
+=======
+        'title': 'Ver sessão', 'session': products,
+>>>>>>> main
         'session_name': session, 'uuid': uuid,
         'id': id
     })
@@ -121,6 +129,7 @@ def delete_session(request, id):
 
 
 def dashboard(request):
+    # Adiciar a pesquisa para empresa
     if request.method == 'POST':
         product_name = request.POST.get('q').strip().lower()
         get_order_by = request.POST.get('order-by')
@@ -152,6 +161,9 @@ def dashboard(request):
         })
 
 
+
+
+#### Refatorar essas duas funções em uma
 def purchased_products(request, id):
     session = get_object_or_404(SessionQuestion, id=id)
     session_products = session.products.all()
@@ -166,8 +178,30 @@ def purchased_products(request, id):
 
     return render(request, 'purchased_products.html', context={
         'session': session_products, 'products': products,
-        'id': id, 'purchased_products': purchased_products
+        'id': id, 'purchased_products': purchased_products,
+        'title': 'produtos comprados'
     })
+
+
+def order_purshased_product(request, id):
+    if request.method == 'POST':
+        order_by_product = request.POST.get('order-by-products')
+
+        session = get_object_or_404(SessionQuestion, id=id)
+        session_products = session.products.all()
+
+        products = Companyproduct.objects.filter(
+            product__in=session_products
+        ).order_by(f'{order_by_product}')
+
+        purchased_products = PurchasedProduct.objects.filter(
+            session=session
+        ).values_list('company_product_id', flat=True)
+
+        return render(request, 'purchased_products.html', context={
+            'session': session_products, 'products': products,
+            'id': id, 'purchased_products': purchased_products,
+        })
 
 
 def save_purchased_products(request, id):
@@ -203,5 +237,9 @@ def list_purchased_product(request, id):
 
     return render(request, 'list_purchased_product.html', context={
         'purchased_products': purchased_products,
+<<<<<<< HEAD
         'id': id, 'title': 'Produtos Comprados'
+=======
+        'id': id, 'title': 'Produtos comprados'
+>>>>>>> main
     })
