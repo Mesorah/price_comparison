@@ -1,3 +1,5 @@
+import time
+
 from django.contrib.auth.models import User
 from django.test import LiveServerTestCase
 from django.urls import reverse
@@ -21,26 +23,34 @@ class StaffTest(LiveServerTestCase):
         self.browser = get_chrome_driver()
 
     def test_product_session(self):
-        import time
+
         self.browser.get(
             self.live_server_url + reverse('authors:login')
         )
 
-        time.sleep(2)
-        username = self.browser.find_element(By.ID, 'id_username')
+        # Por algum motivo aqui ainda precisa do sleep
+        time.sleep(1)
+        username = WebDriverWait(self.browser, 10).until(
+            EC.element_to_be_clickable(
+                (By.ID, 'id_username')
+            )
+        )
         username.send_keys(self.username)
 
         password = self.browser.find_element(By.ID, 'id_password')
         password.send_keys(self.password)
         password.send_keys(Keys.ENTER)
+
         # Gerente decide criar 2 produtos novos para sua nova cotação
         self.browser.get(self.live_server_url + reverse(
             'staff:list_all_sessions'
         ))
 
-        time.sleep(2)
-
-        self.browser.find_element(By.LINK_TEXT, 'Novo produto').click()
+        WebDriverWait(self.browser, 10).until(
+            EC.visibility_of_element_located(
+                (By.LINK_TEXT, 'Novo produto')
+            )
+        ).click()
 
         product_1_name = 'product 1'
         product_2_name = 'product 2'
@@ -64,8 +74,11 @@ class StaffTest(LiveServerTestCase):
 
         # Depois disso, decide criar uma nova cotação(sessão) para os
         # vendedores usar
-        time.sleep(1)
-        self.browser.find_element(By.LINK_TEXT, 'Nova sessão').click()
+        WebDriverWait(self.browser, 10).until(
+            EC.visibility_of_element_located(
+                (By.LINK_TEXT, 'Nova sessão')
+            )
+        ).click()
 
         # Ele coloca o nome e seleciona os 2 produtos que criou
         session_name = self.browser.find_element(By.NAME, 'session_name')
@@ -107,14 +120,17 @@ class StaffTest(LiveServerTestCase):
         # nota o link da sessão abaixo e clica para testar se tudo
         # está funcionando
         self.browser.find_element(By.LINK_TEXT, 'Ver sessão').click()
-        time.sleep(2)
-        self.browser.find_element(
-            By.LINK_TEXT, 'Abrir formulário de preços'
+
+        WebDriverWait(self.browser, 10).until(
+            EC.visibility_of_element_located(
+                (By.LINK_TEXT, 'Abrir formulário de preços')
+            )
         ).click()
 
-        time.sleep(2)
-        product_2 = self.browser.find_element(
-            By.XPATH, "//label[@for='id_price_2']"
+        product_2 = WebDriverWait(self.browser, 10).until(
+            EC.visibility_of_element_located(
+                (By.XPATH, "//label[@for='id_price_2']")
+            )
         ).text
 
         self.assertEqual(f'{product_2_name}:', product_2)
