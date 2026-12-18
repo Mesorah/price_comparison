@@ -1,10 +1,10 @@
-import time
-
 from django.contrib.auth.models import User
 from django.test import LiveServerTestCase
 from django.urls import reverse
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 
 from utils.browser import get_chrome_driver
 
@@ -36,13 +36,13 @@ class AuthenticationTest(LiveServerTestCase):
         password.send_keys('wrong password')
         password.send_keys(Keys.ENTER)
 
-        time.sleep(1)
-
-        error_messages = self.browser.find_element(
-            By.CLASS_NAME, 'error'
+        error_message = WebDriverWait(self.browser, 10).until(
+            EC.visibility_of_element_located(
+                (By.CLASS_NAME, 'error')
+            )
         ).text
 
-        self.assertIn('Nome ou Senha incorreta', error_messages)
+        self.assertIn('Nome ou Senha incorreta', error_message)
 
         # frustado, João tenta novamente, agora com o login correto
         username = self.browser.find_element(By.ID, 'id_username')
@@ -62,8 +62,10 @@ class AuthenticationTest(LiveServerTestCase):
         # e então, foi redirecionado para a tela de login, desta vez, sem
         # estar logado
 
-        self.browser.find_element(By.CLASS_NAME, 'logout-btn').click()
-
-        time.sleep(1)
+        WebDriverWait(self.browser, 10).until(
+            EC.visibility_of_element_located(
+                (By.CLASS_NAME, 'logout-btn')
+            )
+        ).click()
 
         self.assertEqual(self.browser.title, 'Login')
