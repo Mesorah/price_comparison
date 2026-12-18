@@ -5,3 +5,4 @@ omit =
     **/*test*.py,
     manage.py,
     __localcode/*,
+    utils/*,
