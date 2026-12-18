@@ -23,7 +23,7 @@ class AuthenticationTest(LiveServerTestCase):
             username=self.username, password=self.password
         ).save()
 
-        request = self.browser.get(
+        self.browser.get(
             self.live_server_url + reverse('authors:login')
         )
 
@@ -35,15 +35,15 @@ class AuthenticationTest(LiveServerTestCase):
 
         password = self.browser.find_element(By.ID, 'id_password')
         password.send_keys('wrong password')
+        password.send_keys(Keys.ENTER)
 
-        form = self.browser.find_element(
-            By.CLASS_NAME, 'questions-form'
-        ).click()
+        time.sleep(1)
 
         error_messages = self.browser.find_element(
-            By.CLASS_NAME, 'error_messages'
-        )
-        self.assertIn('Algum campo inválido', error_messages)
+            By.CLASS_NAME, 'error'
+        ).text
+
+        self.assertIn('Nome ou Senha incorreta', error_messages)
 
         # Jõao consegue logar e é redirecionado para a pagina STAFF, após
         # isso, ele percebeu um botão de logou, e curioso resolveu apertar,
@@ -55,10 +55,9 @@ class AuthenticationTest(LiveServerTestCase):
 
         password = self.browser.find_element(By.ID, 'id_password')
         password.send_keys(self.password)
+        password.send_keys(Keys.ENTER)
 
-        form = self.browser.find_element(By.CLASS_NAME, 'questions-form')
-        form.send_keys(Keys.ENTER)
-
-        self.assertRedirects(
-            request, self.live_server_url + reverse('staff:list_all_sessions')
+        self.assertEqual(
+            self.browser.current_url,
+            self.live_server_url + reverse('staff:list_all_sessions')
         )
