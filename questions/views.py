@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
 from staff.models import SessionQuestion
@@ -23,6 +24,14 @@ def home(request, token):
             company, _ = models.Company.objects.get_or_create(
                 company_name=cleaned_name
             )
+
+            # verifica se a lista de preços veio vazia
+            if all(item == '' for item in product_price):
+                messages.error(
+                    request, 'você não pode mandar a lista inteira vazia'
+                )
+
+                return redirect('questions:home', token)
 
             for i, product in enumerate(products):
                 if product_price[i] != '':
