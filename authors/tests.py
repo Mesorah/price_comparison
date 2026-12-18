@@ -3,7 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 
-class AuthorsLoginTest(TestCase):
+class AuthorsLoginLogoutTest(TestCase):
     def setUp(self):
         self.username = 'test_username'
         self.password = 'test_password'
@@ -33,3 +33,12 @@ class AuthorsLoginTest(TestCase):
         })
 
         self.assertEqual(response.status_code, 200)
+
+    def test_logout_user(self):
+        self.client.login(
+            username=self.username, password=self.password
+        )
+
+        response = self.client.post(reverse('authors:logout'))
+
+        self.assertRedirects(response, reverse('authors:login'))

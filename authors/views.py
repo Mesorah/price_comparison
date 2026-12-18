@@ -26,7 +26,9 @@ def login_view(request):
     else:
         form = AuthenticationFormUser()
 
-    return render(request, 'login.html', context={'form': form})
+    return render(request, 'login.html', context={
+        'form': form, 'title': 'Login'
+    })
 
 
 def logout_view(request):

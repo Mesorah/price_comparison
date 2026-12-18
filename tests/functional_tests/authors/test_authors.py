@@ -28,8 +28,7 @@ class AuthenticationTest(LiveServerTestCase):
         )
 
         # No entanto, João se equivocou e colocou a senha errada e percebeu
-        # mensages de erros em sua tela, frustado, João tenta novamente,
-        # agora com o login correto
+        # mensages de erros em sua tela
         username = self.browser.find_element(By.ID, 'id_username')
         username.send_keys('wrong username')
 
@@ -45,11 +44,7 @@ class AuthenticationTest(LiveServerTestCase):
 
         self.assertIn('Nome ou Senha incorreta', error_messages)
 
-        # Jõao consegue logar e é redirecionado para a pagina STAFF, após
-        # isso, ele percebeu um botão de logou, e curioso resolveu apertar,
-        # e então, foi redirecionado para a tela de login, desta vez, sem
-        # estar logado
-
+        # frustado, João tenta novamente, agora com o login correto
         username = self.browser.find_element(By.ID, 'id_username')
         username.send_keys(self.username)
 
@@ -61,3 +56,14 @@ class AuthenticationTest(LiveServerTestCase):
             self.browser.current_url,
             self.live_server_url + reverse('staff:list_all_sessions')
         )
+
+        # Jõao consegue logar e é redirecionado para a pagina STAFF, após
+        # isso, ele percebeu um botão de logout, e curioso resolveu apertar,
+        # e então, foi redirecionado para a tela de login, desta vez, sem
+        # estar logado
+
+        self.browser.find_element(By.CLASS_NAME, 'logout-btn').click()
+
+        time.sleep(1)
+
+        self.assertEqual(self.browser.title, 'Login')
