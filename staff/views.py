@@ -14,24 +14,20 @@ from .models import PurchasedProduct, SessionQuestion
 
 @login_required(redirect_field_name="staff:login")
 def create_form_product(request):
-    form = forms.ProductForm()
-
     if request.method == 'POST':
-        if request.POST.get('product_name', '') == '':
-            messages.error(request, 'Não pode adicionar um produto vazio')
+        form = forms.ProductForm(request.POST)
 
-        else:
-            form = forms.ProductForm(request.POST)
+        if form.is_valid():
+            product = form.save()
 
-            if form.is_valid():
-                product = form.save()
+            messages.success(
+                request,
+                f'Produto "{product.product_name}" criado com sucesso!'
+            )
 
-                messages.success(
-                    request,
-                    f'Produto "{product.product_name}" criado com sucesso!'
-                )
-
-                return redirect('staff:create_form')
+            return redirect('staff:create_form')
+    else:
+        form = forms.ProductForm()
 
     return render(request, 'create_form.html', context={
         'title': 'Criar formulario de produtos', 'form': form

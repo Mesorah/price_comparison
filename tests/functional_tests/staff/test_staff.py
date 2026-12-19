@@ -23,7 +23,6 @@ class StaffTest(LiveServerTestCase):
         self.browser = get_chrome_driver()
 
     def test_product_session(self):
-
         self.browser.get(
             self.live_server_url + reverse('authors:login')
         )
@@ -47,7 +46,7 @@ class StaffTest(LiveServerTestCase):
         ))
 
         WebDriverWait(self.browser, 10).until(
-            EC.visibility_of_element_located(
+            EC.element_to_be_clickable(
                 (By.LINK_TEXT, 'Novo produto')
             )
         ).click()
@@ -84,7 +83,11 @@ class StaffTest(LiveServerTestCase):
         session_name = self.browser.find_element(By.NAME, 'session_name')
         session_name.send_keys('Session test')
 
-        self.browser.find_element(By.ID, 'product_1').click()
+        WebDriverWait(self.browser, 10).until(
+            EC.visibility_of_element_located(
+                (By.ID, 'product_1')
+            )
+        ).click()
         self.browser.find_element(By.ID, 'product_2').click()
 
         self.browser.find_element(
