@@ -2,6 +2,10 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
+from questions.models import Product
+from staff.models import SessionQuestion
+from utils.for_tests.session_question import create_session_question
+
 
 class ProductSessionTest(TestCase):
     def setUp(self):
@@ -44,9 +48,6 @@ class ProductSessionTest(TestCase):
 
         self.assertEqual(response.status_code, 200)
 
-    def test_invalid_POST_form(self):
-        pass
-
     def test_uses_create_session_question_template(self):
         response = self.client.get(reverse(
             'staff:create_session_question'
@@ -54,9 +55,55 @@ class ProductSessionTest(TestCase):
 
         self.assertTemplateUsed(response, 'session_question.html')
 
-    # def test_uses_edit_session_question_template(self):
-    #     response = self.client.get(reverse(
-    #         'staff:edit_session', id=id
-    #     ))
+    def test_create_session_question(self):
+        product_1 = Product.objects.create(product_name='product_1')
+        product_2 = Product.objects.create(product_name='product_2')
 
-    #     self.assertTemplateUsed(response, 'edit_session.html')
+        self.client.post(reverse(
+            'staff:create_session_question'
+        ), data={
+            'products_ids': [product_1.id, product_2.id],
+            'session_name': 'Session test'
+        })
+
+        self.assertEqual(SessionQuestion.objects.count(), 1)
+
+    def test_uses_view_session_question_template(self):
+        session = create_session_question(get_only_session=True)
+
+        response = self.client.get(reverse(
+            'staff:view_session', kwargs={'id': session.id})
+        )
+
+        self.assertTemplateUsed(response, 'view_session.html')
+
+    def test_uses_edit_session_question_template(self):
+        session = create_session_question(get_only_session=True)
+
+        response = self.client.get(reverse(
+            'staff:edit_session', kwargs={'id': session.id})
+        )
+
+        self.assertTemplateUsed(response, 'edit_session.html')
+
+    def test_edit_session_question(self):
+        session = create_session_question(get_only_session=True)
+
+        # Como se tivesse "removido" o produto 2, deixando so o primeiro
+        # produto
+        response = self.client.post(
+            reverse('staff:edit_session', kwargs={'id': session.id}), data={
+                'selected_products': [session.products.first().id]
+            }
+        )
+
+        self.assertRedirects(response, reverse('staff:list_all_sessions'))
+
+    def test_delete_session_question(self):
+        session = create_session_question(get_only_session=True)
+
+        response = self.client.post(
+            reverse('staff:delete_session', kwargs={'id': session.id})
+        )
+
+        self.assertRedirects(response, reverse('staff:list_all_sessions'))

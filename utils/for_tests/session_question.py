@@ -4,7 +4,7 @@ from questions.models import Company, Product
 from staff.models import SessionQuestion
 
 
-def create_session_question():
+def create_session_question(get_only_session=False):
     token = str(uuid.uuid4())
     name = 'session test'
 
@@ -24,5 +24,8 @@ def create_session_question():
     company = Company.objects.create(
         company_name='company_test'
     )
+
+    if get_only_session is True:
+        return session
 
     return token, company

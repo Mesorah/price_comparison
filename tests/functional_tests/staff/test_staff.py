@@ -84,7 +84,7 @@ class StaffTest(LiveServerTestCase):
         session_name.send_keys('Session test')
 
         WebDriverWait(self.browser, 10).until(
-            EC.visibility_of_element_located(
+            EC.element_to_be_clickable(
                 (By.ID, 'product_1')
             )
         ).click()
