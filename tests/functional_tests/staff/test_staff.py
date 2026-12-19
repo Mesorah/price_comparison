@@ -9,6 +9,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 from utils.browser import get_chrome_driver
+from utils.for_tests.models_utils import create_company_products
 
 
 class StaffTest(LiveServerTestCase):
@@ -22,7 +23,7 @@ class StaffTest(LiveServerTestCase):
 
         self.browser = get_chrome_driver()
 
-    def test_product_session(self):
+    def login_user(self):
         self.browser.get(
             self.live_server_url + reverse('authors:login')
         )
@@ -39,6 +40,9 @@ class StaffTest(LiveServerTestCase):
         password = self.browser.find_element(By.ID, 'id_password')
         password.send_keys(self.password)
         password.send_keys(Keys.ENTER)
+
+    def test_product_session(self):
+        self.login_user()
 
         # Gerente decide criar 2 produtos novos para sua nova cotação
         self.browser.get(self.live_server_url + reverse(
@@ -139,8 +143,17 @@ class StaffTest(LiveServerTestCase):
         self.assertEqual(f'{product_2_name}:', product_2)
 
     def test_purchased_products_and_dashboard(self):
+        self.login_user()
+
         # Depois dos vendedores enviarem seus respectivos preços
+        create_company_products(quantity=5)
+
         # ele entra na dashboard para ver os mais baratos
+        self.browser.get(self.live_server_url + reverse('staff:dashboard'))
+
+        import time
+        time.sleep(5)
+
 
         # Ele pesquisa o nome do produto que ele quer e verifica
         # o mais barato
@@ -150,5 +163,3 @@ class StaffTest(LiveServerTestCase):
         # mais barato)
 
         # Após isso, ele ve todos os produtos que ele comprou
-
-        pass

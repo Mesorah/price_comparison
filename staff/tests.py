@@ -4,7 +4,7 @@ from django.urls import reverse
 
 from questions.models import Product
 from staff.models import SessionQuestion
-from utils.for_tests.session_question import create_session_question
+from utils.for_tests.models_utils import create_session_question
 
 
 class ProductSessionTest(TestCase):

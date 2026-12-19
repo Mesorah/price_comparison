@@ -6,7 +6,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 from utils.browser import get_chrome_driver
-from utils.for_tests.session_question import create_session_question
+from utils.for_tests.models_utils import create_session_question
 
 
 class QuestionsTest(LiveServerTestCase):

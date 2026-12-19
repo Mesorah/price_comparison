@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from utils.for_tests.session_question import create_session_question
+from utils.for_tests.models_utils import create_session_question
 
 
 class HomeTest(TestCase):
