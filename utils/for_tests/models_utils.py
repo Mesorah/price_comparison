@@ -30,14 +30,21 @@ def create_company():
     )
 
 
-def create_session_question(get_only_session=False):
-    products_ids, _, _ = create_products()
+# Refatorar!
+def create_session_question(get_only_session=False, products_ids=None):
+    if products_ids is None:
+        products_ids, _, _ = create_products()
 
     session, token = create_session()
 
     # Criou todos os campos, mas na sessão só falta os products
     # usando o set, adiciona/remove todos os ids do produto
     session.products.set(products_ids)
+
+    # Se fornecer os ids, ele já retornar com tudo, para não criar itens
+    # duplicados e dar conflito
+    if products_ids is not None:
+        return session
 
     company = create_company()
 
@@ -49,7 +56,7 @@ def create_session_question(get_only_session=False):
 
 def create_company_products(quantity=1):
     company = create_company()
-    _, product_1, product_2 = create_products()
+    products_ids, product_1, product_2 = create_products()
 
     for k in range(quantity):
         Companyproduct.objects.create(
@@ -62,4 +69,6 @@ def create_company_products(quantity=1):
             product_price=(0.99+k)
         )
 
-    return
+    session_question = create_session_question(products_ids=products_ids)
+
+    return session_question

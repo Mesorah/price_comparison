@@ -186,7 +186,7 @@ def order_purshased_product(request, id):
 
         products = Companyproduct.objects.filter(
             product__in=session_products
-        ).order_by(f'{order_by_product}')
+        ).order_by(f'{order_by_product}', 'product_price')
 
         purchased_products = PurchasedProduct.objects.filter(
             session=session
