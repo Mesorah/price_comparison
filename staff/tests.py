@@ -4,19 +4,28 @@ from django.urls import reverse
 
 from questions.models import Product
 from staff.models import SessionQuestion
-from utils.for_tests.models_utils import create_session_question
+from utils.for_tests.models_utils import (
+    create_company_products,
+    create_session_question,
+)
 
 
-class ProductSessionTest(TestCase):
+def login_user(self):
+    username = 'Gabriel'
+    password = '123'
+
+    User.objects.create_user(
+        username=username, password=password
+    ).save()
+
+    self.client.login(username=username, password=password)
+
+    return username, password
+
+
+class ProductAndCreateSessionTest(TestCase):
     def setUp(self):
-        self.username = 'Gabriel'
-        self.password = '123'
-
-        User.objects.create_user(
-            username=self.username, password=self.password
-        ).save()
-
-        self.client.login(username=self.username, password=self.password)
+        self.username, self.password = login_user(self)
 
     def test_uses_list_sessions_template(self):
         response = self.client.get(reverse(
@@ -68,42 +77,107 @@ class ProductSessionTest(TestCase):
 
         self.assertEqual(SessionQuestion.objects.count(), 1)
 
-    def test_uses_view_session_question_template(self):
-        session = create_session_question(get_only_session=True)
 
+class SessionTest(TestCase):
+    def setUp(self):
+        self.username, self.password = login_user(self)
+        self.session = create_session_question(get_only_session=True)
+
+    def test_uses_view_session_question_template(self):
         response = self.client.get(reverse(
-            'staff:view_session', kwargs={'id': session.id})
+            'staff:view_session', kwargs={'id': self.session.id})
         )
 
         self.assertTemplateUsed(response, 'view_session.html')
 
     def test_uses_edit_session_question_template(self):
-        session = create_session_question(get_only_session=True)
-
         response = self.client.get(reverse(
-            'staff:edit_session', kwargs={'id': session.id})
+            'staff:edit_session', kwargs={'id': self.session.id})
         )
 
         self.assertTemplateUsed(response, 'edit_session.html')
 
     def test_edit_session_question(self):
-        session = create_session_question(get_only_session=True)
-
         # Como se tivesse "removido" o produto 2, deixando so o primeiro
         # produto
         response = self.client.post(
-            reverse('staff:edit_session', kwargs={'id': session.id}), data={
-                'selected_products': [session.products.first().id]
+            reverse('staff:edit_session', kwargs={'id': self.session.id}),
+            data={
+                'selected_products': [self.session.products.first().id]
             }
         )
 
         self.assertRedirects(response, reverse('staff:list_all_sessions'))
 
     def test_delete_session_question(self):
-        session = create_session_question(get_only_session=True)
-
         response = self.client.post(
-            reverse('staff:delete_session', kwargs={'id': session.id})
+            reverse('staff:delete_session', kwargs={'id': self.session.id})
         )
 
         self.assertRedirects(response, reverse('staff:list_all_sessions'))
+
+
+class DashboardAndPurchasedProductsTest(TestCase):
+    def setUp(self):
+        self.username, self.password = login_user(self)
+        self.session = create_company_products(quantity=5)
+
+    def test_uses_dashboard_template(self):
+        response = self.client.get(reverse(
+            'staff:dashboard'
+        ))
+
+        self.assertTemplateUsed(response, 'dashboard.html')
+
+    def test_request_POST(self):
+        response = self.client.post(reverse(
+            'staff:dashboard'
+        ), data={'q': 'product 1'})
+
+        self.assertTrue(response.context['post'])
+
+    def test_request_POST_with_order_by(self):
+        response = self.client.post(reverse(
+            'staff:dashboard'
+        ), data={'q': 'product 1', 'oder_by': True})
+
+        self.assertTrue(response.context['post'])
+
+    def test_request_POST_product_name_not_exist(self):
+        response = self.client.post(reverse(
+            'staff:dashboard'
+        ), data={'q': 'wrong name'})
+
+        self.assertRedirects(response, reverse('staff:dashboard'))
+
+    def test_uses_purchased_products_template(self):
+        response = self.client.get(reverse(
+            'staff:purchased_products', kwargs={'id': self.session.id}
+        ))
+
+        self.assertTemplateUsed(response, 'purchased_products.html')
+
+    def test_uses_order_purshased_product_template(self):
+        response = self.client.post(reverse(
+            'staff:order_purshased_product', kwargs={'id': self.session.id}
+        ), data={'order-by-products': 'product'})
+
+        self.assertTemplateUsed(response, 'purchased_products.html')
+
+    def test_order_purshased_product_GET_is_redirected(self):
+        response = self.client.get(reverse(
+            'staff:order_purshased_product', kwargs={'id': self.session.id}
+        ))
+
+        self.assertRedirects(response, reverse(
+            'staff:purchased_products', kwargs={'id': self.session.id}
+        ))
+
+    def test_save_purchased_product_GET_is_redirected(self):
+        response = self.client.get(reverse(
+            'staff:save_purchased_products', kwargs={'id': self.session.id}
+        ))
+
+        self.assertRedirects(response, reverse(
+            'staff:purchased_products', kwargs={'id': self.session.id}
+        ))

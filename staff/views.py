@@ -197,6 +197,9 @@ def order_purshased_product(request, id):
             'id': id, 'purchased_products': purchased_products,
         })
 
+    else:
+        return redirect('staff:purchased_products', id=id)
+
 
 @login_required(redirect_field_name="authors:login")
 def save_purchased_products(request, id):

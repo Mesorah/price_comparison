@@ -31,7 +31,9 @@ def create_company():
 
 
 # Refatorar!
-def create_session_question(get_only_session=False, products_ids=None):
+def create_session_question(
+        get_only_session=False, company=True, products_ids=None
+):
     if products_ids is None:
         products_ids, _, _ = create_products()
 
@@ -43,12 +45,10 @@ def create_session_question(get_only_session=False, products_ids=None):
 
     # Se fornecer os ids, ele já retornar com tudo, para não criar itens
     # duplicados e dar conflito
-    if products_ids is not None:
-        return session
-
-    company = create_company()
-
     if get_only_session is True:
+        if company:
+            company = create_company()
+
         return session
 
     return token, company
@@ -69,6 +69,8 @@ def create_company_products(quantity=1):
             product_price=(0.99+k)
         )
 
-    session_question = create_session_question(products_ids=products_ids)
+    session = create_session_question(
+        products_ids=products_ids, company=False, get_only_session=True
+    )
 
-    return session_question
+    return session
