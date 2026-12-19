@@ -87,12 +87,12 @@ class StaffTest(LiveServerTestCase):
         session_name = self.browser.find_element(By.NAME, 'session_name')
         session_name.send_keys('Session test')
 
-        WebDriverWait(self.browser, 10).until(
-            EC.element_to_be_clickable(
-                (By.ID, 'product_1')
-            )
+        self.browser.find_element(
+            By.XPATH, "//label[text()='product 1']"
         ).click()
-        self.browser.find_element(By.ID, 'product_2').click()
+        self.browser.find_element(
+            By.XPATH, "//label[text()='product 2']"
+        ).click()
 
         self.browser.find_element(
             By.XPATH, "//input[@value='Criar sessão']"
@@ -111,7 +111,9 @@ class StaffTest(LiveServerTestCase):
         self.browser.find_element(By.LINK_TEXT, 'Ver sessão').click()
         self.browser.find_element(By.LINK_TEXT, 'Alterar sessão').click()
 
-        self.browser.find_element(By.ID, 'product_1').click()
+        self.browser.find_element(
+            By.XPATH, "//label[normalize-space()='product 1']"
+        ).click()
 
         self.browser.find_element(
             By.XPATH, "//input[@value='Salvar alterações']"
@@ -136,7 +138,7 @@ class StaffTest(LiveServerTestCase):
 
         product_2 = WebDriverWait(self.browser, 10).until(
             EC.visibility_of_element_located(
-                (By.XPATH, "//label[@for='id_price_2']")
+                (By.XPATH, "//label[normalize-space()='product 2:']")
             )
         ).text
 

@@ -68,4 +68,10 @@ class AuthenticationTest(LiveServerTestCase):
             )
         ).click()
 
+        WebDriverWait(self.browser, 10).until(
+            EC.url_to_be(
+                self.live_server_url + reverse('authors:login')
+            )
+        )
+
         self.assertEqual(self.browser.title, 'Login')

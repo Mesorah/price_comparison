@@ -51,6 +51,8 @@ def create_session_question(
 
         return session
 
+    company = create_company()
+
     return token, company
 
 
