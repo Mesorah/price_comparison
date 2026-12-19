@@ -14,7 +14,7 @@ class Product(models.Model):
 
 
 class Company(models.Model):
-    company_name = models.CharField()
+    company_name = models.CharField(max_length=100)
 
     products = models.ManyToManyField(
             Product, related_name='companies',

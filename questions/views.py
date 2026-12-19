@@ -1,11 +1,13 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django_ratelimit.decorators import ratelimit
 
 from staff.models import SessionQuestion
 
 from . import forms, models
 
 
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
 def home(request, token):
     session = get_object_or_404(SessionQuestion, token=token)
     products = session.products.all()

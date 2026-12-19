@@ -21,5 +21,5 @@ urlpatterns = [
     path('', include('questions.urls')),
     path('staff/', include('staff.urls')),
     path('authors/', include('authors.urls')),
-    path('admin/', admin.site.urls),
+    path('painel-x7k2/', admin.site.urls),
 ]

@@ -28,12 +28,12 @@ load_dotenv(BASE_DIR / '.env')
 SECRET_KEY = os.environ['SECRET_KEY']
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
 ALLOWED_HOSTS = [
-    'localhost',
-    '127.0.0.1',
-    'price-comparison-sog9.onrender.com',
+    h.strip() for h in os.environ.get(
+        'ALLOWED_HOSTS', 'localhost,127.0.0.1'
+    ).split(',') if h.strip()
 ]
 
 
@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'axes',
     'questions',
     'staff',
     'authors'
@@ -60,6 +61,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'axes.middleware.AxesMiddleware',
 ]
 
 ROOT_URLCONF = 'project.urls'
@@ -143,7 +145,9 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 LOGIN_URL = '/authors/login'
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://price-comparison-sog9.onrender.com",
+    o.strip() for o in os.environ.get(
+        'CSRF_TRUSTED_ORIGINS', ''
+    ).split(',') if o.strip()
 ]
 
 # Default primary key field type
@@ -152,16 +156,22 @@ CSRF_TRUSTED_ORIGINS = [
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Security settings - Production
-SECURE_SSL_REDIRECT = True
+PRODUCTION = os.environ.get('PRODUCTION', 'False') == 'True'
 
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
+if PRODUCTION:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    SECURE_HSTS_PRELOAD = False
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-SECURE_HSTS_SECONDS = 3600
-SECURE_HSTS_INCLUDE_SUBDOMAINS = False
-SECURE_HSTS_PRELOAD = False
+AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
 
-SECURE_PROXY_SSL_HEADER = (
-    'HTTP_X_FORWARDED_PROTO',
-    'https'
-)
+AXES_FAILURE_LIMIT = 5        # 5 erros e bloqueia
+AXES_COOLOFF_TIME = 1         # por 1 hora
+AXES_LOCKOUT_PARAMETERS = ['ip_address', 'username']
