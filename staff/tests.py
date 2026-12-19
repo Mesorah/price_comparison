@@ -9,6 +9,8 @@ from utils.for_tests.models_utils import (
     create_session_question,
 )
 
+from .models import PurchasedProduct
+
 
 def login_user(self):
     username = 'Gabriel'
@@ -75,7 +77,10 @@ class ProductAndCreateSessionTest(TestCase):
             'session_name': 'Session test'
         })
 
+        session = SessionQuestion.objects.first()
+
         self.assertEqual(SessionQuestion.objects.count(), 1)
+        self.assertEqual(str(session), 'Session test')
 
 
 class SessionTest(TestCase):
@@ -181,3 +186,11 @@ class DashboardAndPurchasedProductsTest(TestCase):
         self.assertRedirects(response, reverse(
             'staff:purchased_products', kwargs={'id': self.session.id}
         ))
+
+    def test_save_purchased_product_POST_is_OK(self):
+        self.client.post(reverse(
+            'staff:save_purchased_products', kwargs={'id': self.session.id}
+        ), data={'selected_products': '1'})
+
+        purchased_product = PurchasedProduct.objects.first()
+        self.assertEqual(str(purchased_product), 'session test')

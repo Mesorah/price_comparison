@@ -32,6 +32,13 @@ class HomeTest(TestCase):
         })
 
         self.assertRedirects(response, reverse('questions:thanks'))
+        from .models import Companyproduct
+        company_product = Companyproduct.objects.first()
+
+        self.assertEqual(
+            str(company_product),
+            f'{company_product.company} - {company_product.product} - {company_product.company.release_date}' # noqa E501
+        )
 
     def test_send_form_POST_correctly_with_all_empty_price(self):
         response = self.client.post(reverse(
