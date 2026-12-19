@@ -6,7 +6,7 @@ from django.urls import reverse
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support.ui import Select, WebDriverWait
 
 from utils.browser import get_chrome_driver
 from utils.for_tests.models_utils import create_company_products
@@ -146,20 +146,74 @@ class StaffTest(LiveServerTestCase):
         self.login_user()
 
         # Depois dos vendedores enviarem seus respectivos preços
-        create_company_products(quantity=5)
+        session_question = create_company_products(quantity=5)
 
         # ele entra na dashboard para ver os mais baratos
         self.browser.get(self.live_server_url + reverse('staff:dashboard'))
 
-        import time
-        time.sleep(5)
-
-
         # Ele pesquisa o nome do produto que ele quer e verifica
         # o mais barato
+        search = self.browser.find_element(By.ID, 'site-search')
+        search.send_keys('product 1')
+        search.send_keys(Keys.ENTER)
+
+        first_tr = self.browser.find_elements(By.TAG_NAME, 'tr')[0]
+
+        first_product_price = first_tr.find_element(
+            By.XPATH, '//td[@data-label="Preço"]'
+        ).text
+
+        self.assertEqual(
+            first_product_price, '1.99'
+        )
 
         # Decide comprar o mais barato, então ele vai na opção de
-        # todos os produtos e adiciona aquele que quer comprar(o
-        # mais barato)
+        # todos os produtos
+        self.browser.get(
+            self.live_server_url + reverse(
+                'staff:purchased_products', kwargs={'id': session_question.id}
+            )
+        )
 
-        # Após isso, ele ve todos os produtos que ele comprou
+        # Orderna por ordem de produtos
+        select = Select(self.browser.find_element(By.ID, 'order-by-id'))
+        select.select_by_visible_text('Produto')
+
+        # Depois de ordenar, ele adiciona aquele que quer comprar(o + barato)
+
+        """ Ele pega o primeiro tr, que seria o produto mais barato,
+        depois ele pega o 3 td '[2]', que é a parte dos preços """
+        first_tr = self.browser.find_elements(By.TAG_NAME, 'tr')[0]
+        first_product_price = self.browser.find_elements(
+            By.TAG_NAME, 'td'
+        )[2].text
+
+        self.assertEqual(
+            first_product_price, '1.99'
+        )
+
+        first_tr.find_element(
+            By.XPATH, '//input[@name="selected_products"]'
+        ).click()
+
+        # E salva o produto
+        first_tr.find_element(
+            By.XPATH, '//input[@value="Salvar produtos comprados"]'
+        ).click()
+
+        # Após isso, ele nota a mensagem de sucesso
+        success_message = self.browser.find_element(
+            By.CLASS_NAME, 'success'
+        ).text
+
+        self.assertEqual(success_message, 'Salvo com sucesso!')
+
+        # E quer ver todos os produtos que ele comprou
+        self.browser.find_element(By.LINK_TEXT, 'Produtos comprados').click()
+
+        only_tr = self.browser.find_element(By.TAG_NAME, 'tr')
+        only_product_price = only_tr.find_element(
+            By.XPATH, '//td[@data-label="Preço"]'
+        ).text
+
+        self.assertEqual(only_product_price, '1.99')
