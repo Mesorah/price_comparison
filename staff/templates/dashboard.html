@@ -1,8 +1,6 @@
-{% extends "global/base.html" %}
+{% extends "base_table.html" %}
 
-{% block content %}
-    <h1 class="page-title">Preços dos produtos</h1>
-
+{% block form %}
     <form class="search-form" action="{% url "staff:dashboard" %}" method="post">
         {% csrf_token %}
 
@@ -20,36 +18,31 @@
 
         <button class="btn" type="submit">Pesquisar</button>
     </form>
+{% endblock form %}
 
-    <div class="table-wrap">
-        <table class="table-stack">
-            <thead>
-                <tr>
-                    <th>Produto</th>
-                    <th>Empresa</th>
-                    <th>Preço</th>
-                    <th>Data</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for product in products %}
-                    <tr>
-                        <td data-label="Produto">{{ product.product }}</td>
-                        <td data-label="Empresa">{{ product.company }}</td>
-                        <td data-label="Preço">{{ product.product_price }}</td>
-                        <td data-label="Data">{{ product.company.release_date }}</td>
-                    </tr>
-                {% empty %}
-                    <tr class="empty-row">
-                        <td colspan="4">Esse produto não está em nenhuma sessão cadastrada.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+{% block THs %}
+    <th>Produto</th>
+    <th>Empresa</th>
+    <th>Preço</th>
+    <th>Data</th>
+{% endblock THs %}
 
-    <div class="actions">
-        <a class="btn" href="{% url 'staff:create_session_question' %}">Adicionar sessão</a>
-        <a class="btn btn-secondary" href="{% url 'staff:list_all_sessions' %}">Ver sessões</a>
-    </div>
-{% endblock content %}
+{% block forTRs %}
+    {% for product in products %}
+        <tr>
+            <td data-label="Produto">{{ product.product }}</td>
+            <td data-label="Empresa">{{ product.company }}</td>
+            <td data-label="Preço">{{ product.product_price }}</td>
+            <td data-label="Data">{{ product.company.release_date }}</td>
+        </tr>
+    {% empty %}
+        <tr class="empty-row">
+            <td colspan="4">Esse produto não está em nenhuma sessão cadastrada.</td>
+        </tr>
+    {% endfor %}
+{% endblock forTRs %}
+
+{% block links %}
+    <a class="btn" href="{% url 'staff:create_session_question' %}">Adicionar sessão</a>
+    <a class="btn btn-secondary" href="{% url 'staff:list_all_sessions' %}">Ver sessões</a>
+{% endblock links %}

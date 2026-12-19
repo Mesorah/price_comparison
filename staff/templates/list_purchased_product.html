@@ -1,37 +1,28 @@
-{% extends "global/base.html" %}
+{% extends "base_table.html" %}
 
-{% block content %}
-    <h1 class="page-title">Produtos comprados</h1>
+{% block THs %}
+    <th>ID</th>
+    <th>Produto</th>
+    <th>Empresa</th>
+    <th>Preço</th>
+{% endblock THs %}
 
-    <div class="table-wrap">
-        <table class="table-stack">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Produto</th>
-                    <th>Empresa</th>
-                    <th>Preço</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for purchased_product in purchased_products %}
-                    <tr>
-                        <td data-label="ID">{{ purchased_product.id }}</td>
-                        <td data-label="Produto">{{ purchased_product.company_product.product }}</td>
-                        <td data-label="Empresa">{{ purchased_product.company_product.company }}</td>
-                        <td data-label="Preço">{{ purchased_product.company_product.product_price }}</td>
-                    </tr>
-                {% empty %}
-                    <tr class="empty-row">
-                        <td colspan="4">Nenhum produto comprado ainda.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+{% block forTRs %}
+    {% for purchased_product in purchased_products %}
+        <tr>
+            <td data-label="ID">{{ purchased_product.id }}</td>
+            <td data-label="Produto">{{ purchased_product.company_product.product }}</td>
+            <td data-label="Empresa">{{ purchased_product.company_product.company }}</td>
+            <td data-label="Preço">{{ purchased_product.company_product.product_price }}</td>
+        </tr>
+    {% empty %}
+        <tr class="empty-row">
+            <td colspan="4">Nenhum produto comprado ainda.</td>
+        </tr>
+    {% endfor %}
+{% endblock forTRs %}
 
-    <div class="actions">
+{% block links %}
         <a class="btn" href="{% url "staff:purchased_products" id %}">Editar produtos comprados</a>
         <a class="btn btn-secondary" href="{% url 'staff:list_all_sessions' %}">Ver sessões</a>
-    </div>
-{% endblock content %}
+{% endblock links %}

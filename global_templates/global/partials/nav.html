@@ -1,0 +1,11 @@
+<nav class="main-nav" aria-label="Menu principal">
+    <a class="nav-link" href="{% url 'staff:list_all_sessions' %}" {% if request.resolver_match.url_name == 'list_all_sessions' %}aria-current="page"{% endif %}>Sessões</a>
+    <a class="nav-link" href="{% url 'staff:create_session_question' %}" {% if request.resolver_match.url_name == 'create_session_question' %}aria-current="page"{% endif %}>Nova sessão</a>
+    <a class="nav-link" href="{% url 'staff:create_form' %}" {% if request.resolver_match.url_name == 'create_form' %}aria-current="page"{% endif %}>Novo produto</a>
+    <a class="nav-link" href="{% url 'staff:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Preços</a>
+
+    <form action="{% url 'authors:logout' %}" method="POST">
+        {% csrf_token %}
+        <button class="nav-button logout-btn" type="submit">Sair</button>
+    </form>
+</nav>

@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.shortcuts import redirect, render
 
@@ -19,10 +20,15 @@ def login_view(request):
 
             return redirect('staff:list_all_sessions')
 
+        else:
+            messages.error(request, 'Nome ou Senha incorreta')
+
     else:
         form = AuthenticationFormUser()
 
-    return render(request, 'login.html', context={'form': form})
+    return render(request, 'login.html', context={
+        'form': form, 'title': 'Login'
+    })
 
 
 def logout_view(request):

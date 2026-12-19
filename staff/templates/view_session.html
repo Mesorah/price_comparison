@@ -1,40 +1,33 @@
-{% extends "global/base.html" %}
+{% extends "base_table.html" %}
 
-{% block content %}
-    <h1 class="page-title">{{ session_name }}</h1>
+{% block THs %}
+    <th>ID</th>
+    <th>Produtos</th>
+{% endblock THs %}
 
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Produtos</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for product in session %}
-                    <tr>
-                        <td>{{ product.id }}</td>
-                        <td>{{ product }}</td>
-                    </tr>
-                {% empty %}
-                    <tr class="empty-row">
-                        <td colspan="2">Nenhum produto nesta sessão.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+{% block forTRs %}
+    {% for product in session %}
+        <tr>
+            <td>{{ product.id }}</td>
+            <td>{{ product }}</td>
+        </tr>
+    {% empty %}
+        <tr class="empty-row">
+            <td colspan="2">Nenhum produto nesta sessão.</td>
+        </tr>
+    {% endfor %}
+{% endblock forTRs %}
 
+{% block extra %}
     <div class="link-box">
         <p>Link da sessão:</p>
         <a href="{% url 'questions:home' uuid %}">Abrir formulário de preços</a>
     </div>
+{% endblock extra %}
 
-    <div class="actions">
-        <a class="btn" href="{% url "staff:edit_session" id %}">Alterar sessão</a>
-        <a class="btn" href="{% url "staff:purchased_products" id %}">Produtos comprados</a>
-        <a class="btn btn-secondary" href="{% url 'staff:list_all_sessions' %}">Ver sessões</a>
-        <a class="btn btn-secondary" href="{% url 'staff:create_session_question' %}">Adicionar sessão</a>
-    </div>
-{% endblock content %}
+{% block links %}
+    <a class="btn" href="{% url "staff:edit_session" id %}">Alterar sessão</a>
+    <a class="btn" href="{% url "staff:purchased_products" id %}">Produtos comprados</a>
+    <a class="btn btn-secondary" href="{% url 'staff:list_all_sessions' %}">Ver sessões</a>
+    <a class="btn btn-secondary" href="{% url 'staff:create_session_question' %}">Adicionar sessão</a>
+{% endblock links %}

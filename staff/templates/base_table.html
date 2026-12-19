@@ -1,0 +1,26 @@
+{% extends "global/base.html" %}
+
+{% block content %}
+    <h1 class="page-title">{{ title }}</h1>
+
+    {% block form %}{% endblock form %}
+
+    <div class="table-wrap">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    {% block THs %}{% endblock THs %}
+                </tr>
+            </thead>
+            <tbody>
+                {% block forTRs %}{% endblock forTRs %}
+            </tbody>
+        </table>
+    </div>
+
+    {% block extra %}{% endblock extra %}
+
+    <div class="actions">
+        {% block links %}{% endblock links %}
+    </div>
+{% endblock content %}

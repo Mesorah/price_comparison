@@ -14,6 +14,11 @@ class ProductForm(forms.ModelForm):
         }
 
     def clean_product_name(self):
-        product_name = self.cleaned_data.get('product_name', '')
+        product_name = self.cleaned_data.get('product_name')
+
+        if product_name is None:
+            raise forms.ValidationError(
+                'Não pode adicionar um produto vazio'
+            )
 
         return product_name.strip().lower()
